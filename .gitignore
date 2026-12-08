@@ -1,0 +1,17 @@
+# Local preview and publishing processes
+*.log
+*.exe
+*.building
+PUBLISH.md
+VERIFICATION.md
+tools/serve-public.mjs
+publish/
+
+# Local upload staging and dependencies
+github-upload/
+node_modules/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

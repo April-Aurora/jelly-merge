@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf6f3">
+  <meta name="application-version" content="2026-12-07-four-directions">
+  <title>啵啵果冻 · 软乎乎的合成小游戏</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="physics.js" defer></script>
+  <script src="renderer.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="wordmark"><span class="wordmark-dot" aria-hidden="true"></span>jelly, jelly.</div>
+      <nav class="controls" aria-label="游戏控制">
+        <button class="icon-button" id="motion-button" aria-label="开启重力感应" aria-pressed="false" title="重力感应：倾斜或摇晃手机">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M11 17h2M4 6 2 9l2 3m16 0 2 3-2 3"/></svg>
+        </button>
+        <button class="icon-button" id="sound-button" aria-label="关闭音效" aria-pressed="false" title="音效">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-cross" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <button class="icon-button" id="pause-button" aria-label="暂停游戏" aria-pressed="false" title="暂停 (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
+        <button class="icon-button" id="restart-button" aria-label="重新开始" title="重新开始">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.3 7M4 4v6h6"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="game-layout">
+      <section class="intro" aria-label="游戏信息">
+        <div class="game-title"><h1>啵啵果冻<span class="title-dot">。</span></h1></div>
+        <div class="scores">
+          <div class="score-group"><span class="small-label">本局得分</span><output class="score" id="score">0</output></div>
+          <div class="best-group"><span class="small-label">最好成绩</span><output id="best-score">0</output></div>
+        </div>
+        <p class="sr-only" id="play-help">移动鼠标选择落点，点击投下。触屏拖动后松手。左右方向键移动，空格投下。</p>
+      </section>
+
+      <section class="play-area" aria-label="果冻罐">
+        <div class="jar" id="jar">
+          <canvas id="game-canvas" width="420" height="600" tabindex="0" role="application" aria-label="果冻合成游戏。左右方向键移动落点，空格投下，P 暂停。" aria-describedby="play-help"></canvas>
+          <div class="empty-hint" id="empty-hint"><span class="hint-mark" aria-hidden="true">↓</span><p>轻轻放下第一颗</p><span>点击这里，开始碰一碰</span></div>
+          <div class="combo" id="combo" aria-hidden="true"></div>
+          <div class="danger-hint" id="danger-hint" hidden>快满啦，试着合成消一消</div>
+          <div class="overlay" id="overlay" hidden>
+            <section class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+              <div class="overlay-art"><canvas id="overlay-jelly" width="140" height="130" aria-hidden="true"></canvas></div>
+              <h2 id="overlay-title">休息一下</h2>
+              <p id="overlay-text">果冻也陪你歇一会儿。</p>
+              <button class="primary-button" id="overlay-primary">继续碰一碰</button>
+              <button class="text-button" id="overlay-secondary" hidden>继续这一局</button>
+            </section>
+          </div>
+          <div class="boot-error" id="boot-error" role="alert" hidden>果冻没装好。请重新打开游戏文件试试。</div>
+        </div>
+      </section>
+
+    </main>
+    <div class="motion-message" id="motion-message" role="status" hidden></div>
+    <div class="sr-only" aria-live="polite" id="announcement"></div>
+  </div>
+  <script>window.addEventListener('load', function () { if (!window.JellyGame) document.getElementById('boot-error').hidden = false; });</script>
+</body>
+</html>
