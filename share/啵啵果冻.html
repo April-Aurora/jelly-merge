@@ -1,0 +1,1961 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf6f3">
+  <meta name="application-version" content="2026-12-07-four-directions">
+  <title>啵啵果冻 · 软乎乎的合成小游戏</title>
+  <style>
+:root{color-scheme:light;--paper:#fbf6f3;--ink:#573c49;--muted:#806b74;--accent:#a94764;--pink:#f6dfe5;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);min-width:300px}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:disabled{cursor:not-allowed;opacity:.4}button:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:5px}button:active:not(:disabled){transform:translateY(1px)}[hidden]{display:none!important}
+.app{max-width:800px;margin:0 auto;padding:28px 40px 32px}.header{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-bottom:28px}.wordmark{font-family:Georgia,serif;font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:10px}.wordmark-dot{width:15px;height:15px;background:#c46582;border-radius:48% 52% 57% 43%;box-shadow:inset 2px 2px 3px #f6c9d7,inset -2px -2px 3px #b25471}.controls{display:flex;gap:8px}.icon-button{background:transparent;border:1px solid transparent;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transition:background 150ms,border-color 150ms,transform 100ms}.icon-button:hover:not(:disabled){background:#f3e7e8;border-color:#e4d0d7}.icon-button[aria-pressed=true]{background:#ecd7df}.icon-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}.sound-cross{display:none}#sound-button[aria-pressed=true] .sound-waves{display:none}#sound-button[aria-pressed=true] .sound-cross{display:block}
+.game-layout{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,420px);column-gap:48px;align-items:start}.intro{padding-top:34px}.game-title h1{font-size:31px;line-height:1.4;letter-spacing:-1.5px;margin:0;white-space:nowrap;font-weight:700}.title-dot{color:#be6281}.scores{display:grid;gap:24px;margin-top:44px}.score-group,.best-group{display:flex;flex-direction:column;gap:4px}.small-label{font-size:12px;color:var(--muted);line-height:1.6}.score{font-family:Georgia,serif;font-size:58px;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-2px}.best-group output{font-family:Georgia,serif;font-size:25px;line-height:1.3;font-variant-numeric:tabular-nums}
+.play-area{min-width:0}
+.jar{position:relative;width:100%;aspect-ratio:7/10;isolation:isolate;background:transparent;overflow:visible}
+#game-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+/* The renderer draws the keyboard focus indicator on the glass contour. */
+#game-canvas:focus-visible{outline:none}
+.empty-hint{position:absolute;left:16px;right:16px;top:39%;text-align:center;pointer-events:none;transition:opacity 220ms}
+.empty-hint p{font-size:17px;color:#835669;margin:7px 0}
+.empty-hint>span:last-child{font-size:12px;color:var(--muted)}
+.hint-mark{font-family:Georgia,serif;font-size:28px;color:#bb7890}
+.empty-hint.is-gone{opacity:0}
+.combo{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:23px;color:#9e4264;font-weight:600;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity 150ms,transform 200ms}.combo.visible{opacity:1;transform:translateY(0)}.danger-hint{position:absolute;left:12px;right:12px;top:12px;padding:9px 8px;background:#a94764;color:#fff8fa;border-radius:12px;text-align:center;font-size:12px}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:rgba(251,237,241,.77);padding:24px;z-index:5;backdrop-filter:blur(6px)}.overlay-panel{text-align:center;max-width:310px;width:100%;padding:10px 14px 28px}.overlay-art{height:140px;display:grid;place-items:center}.overlay-art canvas{width:140px;height:130px}.overlay h2{font-size:27px;line-height:1.4;margin:12px 0}.overlay p{font-size:13px;line-height:1.9;margin:0 0 26px;color:#795465;white-space:pre-line}.primary-button{min-height:44px;min-width:180px;border:0;border-radius:12px;background:var(--accent);color:#fff9fa;font-size:14px;padding:0 20px;transition:background 150ms,transform 100ms}.primary-button:hover{background:#8e3652}.text-button{display:block;background:transparent;border:0;min-height:44px;margin:8px auto 0;font-size:13px;text-decoration:underline;text-underline-offset:4px;padding:0 20px}.text-button:hover{background:#ecd7df;border-radius:10px}.boot-error{position:absolute;inset:0;display:grid;place-items:center;background:var(--pink);padding:30px;text-align:center;font-size:15px;z-index:10}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(min-width:1100px) and (min-height:950px){.app{padding-top:45px}.header{margin-bottom:42px}}
+@media(max-width:680px){.app{max-width:470px;padding:12px 20px 24px}.header{margin-bottom:13px;min-height:44px}.wordmark{font-size:20px}.wordmark-dot{width:13px;height:13px}.controls{gap:2px}.game-layout{display:flex;flex-direction:column;gap:18px}.intro{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;gap:12px}.game-title h1{font-size:24px;letter-spacing:-1px}.title-dot{display:none}.scores{display:flex;gap:24px;align-items:center;margin:0}.score-group,.best-group{gap:0}.small-label{font-size:10px}.score{font-size:33px;line-height:1.2;letter-spacing:-1px}.best-group output{font-size:22px}.play-area{width:100%}.jar{border-radius:25px 25px 32px 32px}}
+@media(max-width:390px){.app{padding-left:14px;padding-right:14px}.game-title h1{font-size:23px}.score{font-size:30px}.best-group output{font-size:21px}.scores{gap:20px}.empty-hint p{font-size:15px}}
+.overlay,.boot-error{clip-path:var(--jar-clip,polygon(19% 6%,81% 6%,81% 16%,95% 32%,95% 88%,84% 96%,16% 96%,5% 88%,5% 32%,19% 16%))}
+.combo{top:195px}
+.danger-hint{left:24%;right:24%;top:116px;font-size:11px}
+.header{gap:12px;flex-wrap:wrap}
+.motion-message{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(360px,calc(100vw - 32px));width:max-content;padding:12px 18px;background:#573c49;color:#fff9fa;border-radius:12px;font-size:13px;line-height:1.6;z-index:20;text-align:center;pointer-events:none}
+@media(max-width:390px){.wordmark{font-size:18px;gap:7px}.controls{gap:0}}
+@media(max-width:680px){.intro{flex-wrap:wrap}.scores{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="wordmark"><span class="wordmark-dot" aria-hidden="true"></span>jelly, jelly.</div>
+      <nav class="controls" aria-label="游戏控制">
+        <button class="icon-button" id="motion-button" aria-label="开启重力感应" aria-pressed="false" title="重力感应：倾斜或摇晃手机">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M11 17h2M4 6 2 9l2 3m16 0 2 3-2 3"/></svg>
+        </button>
+        <button class="icon-button" id="sound-button" aria-label="关闭音效" aria-pressed="false" title="音效">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="sound-waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-cross" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
+        <button class="icon-button" id="pause-button" aria-label="暂停游戏" aria-pressed="false" title="暂停 (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        </button>
+        <button class="icon-button" id="restart-button" aria-label="重新开始" title="重新开始">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.3 7M4 4v6h6"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="game-layout">
+      <section class="intro" aria-label="游戏信息">
+        <div class="game-title"><h1>啵啵果冻<span class="title-dot">。</span></h1></div>
+        <div class="scores">
+          <div class="score-group"><span class="small-label">本局得分</span><output class="score" id="score">0</output></div>
+          <div class="best-group"><span class="small-label">最好成绩</span><output id="best-score">0</output></div>
+        </div>
+        <p class="sr-only" id="play-help">移动鼠标选择落点，点击投下。触屏拖动后松手。左右方向键移动，空格投下。</p>
+      </section>
+
+      <section class="play-area" aria-label="果冻罐">
+        <div class="jar" id="jar">
+          <canvas id="game-canvas" width="420" height="600" tabindex="0" role="application" aria-label="果冻合成游戏。左右方向键移动落点，空格投下，P 暂停。" aria-describedby="play-help"></canvas>
+          <div class="empty-hint" id="empty-hint"><span class="hint-mark" aria-hidden="true">↓</span><p>轻轻放下第一颗</p><span>点击这里，开始碰一碰</span></div>
+          <div class="combo" id="combo" aria-hidden="true"></div>
+          <div class="danger-hint" id="danger-hint" hidden>快满啦，试着合成消一消</div>
+          <div class="overlay" id="overlay" hidden>
+            <section class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+              <div class="overlay-art"><canvas id="overlay-jelly" width="140" height="130" aria-hidden="true"></canvas></div>
+              <h2 id="overlay-title">休息一下</h2>
+              <p id="overlay-text">果冻也陪你歇一会儿。</p>
+              <button class="primary-button" id="overlay-primary">继续碰一碰</button>
+              <button class="text-button" id="overlay-secondary" hidden>继续这一局</button>
+            </section>
+          </div>
+          <div class="boot-error" id="boot-error" role="alert" hidden>果冻没装好。请重新打开游戏文件试试。</div>
+        </div>
+      </section>
+
+    </main>
+    <div class="motion-message" id="motion-message" role="status" hidden></div>
+    <div class="sr-only" aria-live="polite" id="announcement"></div>
+  </div>
+  <script>window.addEventListener('load', function () { if (!window.JellyGame) document.getElementById('boot-error').hidden = false; });</script>
+<script>
+(function (scope) {
+  'use strict';
+
+  const WIDTH = 420;
+  const HEIGHT = 600;
+  const WALL = 20;
+  const FLOOR = 578;
+  const DANGER = 112;
+  const JAR = Object.freeze({
+    neckLeft: 80, neckRight: 340, neckTop: 38, neckBottom: 94,
+    shoulderBottom: 190, bodyLeft: 20, bodyRight: 400,
+    bottomStart: 530, bottomRadius: 48, floor: FLOOR, rimTop: 38
+  });
+  const FIXED_DT = 1 / 120;
+  const GRAVITY = 1060;
+  const AIR_ANGULAR_DRAG = .28;
+  const SURFACE_FRICTION = .3;
+  const PAIR_FRICTION = .26;
+  const FLOOR_ROLLING_DRAG = 4.8;
+  const JELLY_ROLLING_DRAG = 3.6;
+  const TAU = Math.PI * 2;
+  let nextId = 1;
+
+  const TYPES = [
+    { name: '莓莓球', r: 17, color: '#ee648b', light: '#ffd6e2', dark: '#b83665', points: 2, shape: 'circle' },
+    { name: '橘子角', r: 23, color: '#f99758', light: '#ffe0b5', dark: '#d56729', points: 4, shape: 'triangle' },
+    { name: '柠檬方', r: 30, color: '#edc644', light: '#fff4ac', dark: '#ba8f22', points: 8, shape: 'square' },
+    { name: '薄荷糖', r: 38, color: '#56caa2', light: '#ccffe9', dark: '#23936f', points: 16, shape: 'pentagon' },
+    { name: '蓝莓钻', r: 47, color: '#69bde3', light: '#d8f5ff', dark: '#347fae', points: 32, shape: 'diamond' },
+    { name: '葡萄星', r: 57, color: '#b28bdf', light: '#f0ddff', dark: '#7950af', points: 64, shape: 'star' },
+    { name: '桃桃心', r: 68, color: '#ee77ae', light: '#ffdae9', dark: '#bf3f7e', points: 128, shape: 'heart' },
+    { name: '蜜桃花', r: 80, color: '#f2a48f', light: '#ffe6d8', dark: '#ca6b64', points: 256, shape: 'flower' },
+    { name: '太阳糖', r: 94, color: '#ebc74d', light: '#fff6b9', dark: '#bd8c21', points: 512, shape: 'sun' }
+  ];
+  const COLLISION_SCALE = [.96, .73, .88, .88, .78, .76, .83, .87, .88];
+  const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+
+  function boundsAt(y) {
+    const sample = clamp(y, JAR.neckTop, FLOOR);
+    if (sample <= JAR.neckBottom) return { left: JAR.neckLeft, right: JAR.neckRight, slope: 0 };
+    if (sample < JAR.shoulderBottom) {
+      const t = (sample - JAR.neckBottom) / (JAR.shoulderBottom - JAR.neckBottom);
+      const span = JAR.neckLeft - JAR.bodyLeft;
+      const left = JAR.neckLeft - span * t * t * (3 - 2 * t);
+      return { left, right: WIDTH - left, slope: -span * 6 * t * (1 - t) / (JAR.shoulderBottom - JAR.neckBottom) };
+    }
+    if (sample <= JAR.bottomStart) return { left: JAR.bodyLeft, right: JAR.bodyRight, slope: 0 };
+    const t = (sample - JAR.bottomStart) / JAR.bottomRadius;
+    const root = Math.sqrt(Math.max(0, 1 - t * t));
+    const left = JAR.bodyLeft + JAR.bottomRadius * (1 - root);
+    return { left, right: WIDTH - left, slope: t / Math.max(root, .0001) };
+  }
+
+  function polygonRadius(theta, sides, rotation, roundness) {
+    const half = Math.PI / sides;
+    const phase = ((theta - rotation + half) % (half * 2) + half * 2) % (half * 2) - half;
+    const radius = Math.cos(half) / Math.cos(phase);
+    return radius * (1 - roundness) + roundness;
+  }
+
+  // Local outline vertices form the membrane; contacts deform these individually.
+  // Smooth closed curves in the renderer soften the polygon and star corners.
+  function outline(level, count = 40) {
+    const type = TYPES[clamp(Math.floor(level), 0, TYPES.length - 1)];
+    const points = [];
+    for (let i = 0; i < count; i++) {
+      const theta = i / count * TAU - Math.PI / 2;
+      let radius = 1;
+      switch (type.shape) {
+        case 'triangle': radius = polygonRadius(theta, 3, Math.PI / 2, .18); break;
+        case 'square': radius = polygonRadius(theta, 4, 0, .19); break;
+        case 'pentagon': radius = polygonRadius(theta, 5, Math.PI / 2, .15); break;
+        case 'diamond': radius = polygonRadius(theta, 4, Math.PI / 4, .12); break;
+        case 'star': radius = .79 + .205 * Math.cos(5 * (theta + Math.PI / 2)); break;
+        case 'heart': {
+          // A top notch, broad shoulders and a tapered lower point, sampled radially.
+          const upward = Math.max(0, -Math.sin(theta));
+          const notch = Math.exp(-Math.pow((theta + Math.PI / 2) / .32, 2));
+          const notchWrap = Math.exp(-Math.pow((theta - Math.PI * 1.5) / .32, 2));
+          radius = .91 + .14 * Math.cos(2 * theta) * upward - .35 * (notch + notchWrap);
+          if (Math.sin(theta) > 0) radius = .77 + .23 * Math.pow(Math.sin(theta), 3);
+          break;
+        }
+        case 'flower': radius = .88 + .115 * Math.cos(6 * (theta + Math.PI / 2)); break;
+        case 'sun': radius = .92 + .075 * Math.cos(10 * (theta + Math.PI / 2)); break;
+      }
+      points.push({ x: Math.cos(theta) * type.r * radius, y: Math.sin(theta) * type.r * radius });
+    }
+    return points;
+  }
+
+  function makeBody(level, x, y, options = {}) {
+    const safeLevel = clamp(Math.floor(level), 0, TYPES.length - 1);
+    const r = TYPES[safeLevel].r;
+    const initialScale = options.born ? .68 : 1;
+    const nodes = outline(safeLevel).map(point => ({
+      rx: point.x, ry: point.y,
+      x: point.x * initialScale, y: point.y * initialScale,
+      vx: options.born ? point.x * 3.8 : 0,
+      vy: options.born ? point.y * 3.8 : 0
+    }));
+    return {
+      id: nextId++, level: safeLevel, r, x, y,
+      vx: options.vx || 0, vy: options.vy || 0,
+      angle: options.angle || 0, omega: options.omega || 0,
+      age: options.age || 0,
+      nodes, contacts: [], impact: options.born ? .8 : 0,
+      collisionRadius: r * COLLISION_SCALE[safeLevel],
+      inverseMass: 1 / (r * r),
+      inverseInertia: 1 / (r * r * r * r),
+      compressionX: 0, compressionY: 0,
+      _compressionVX: 0, _compressionVY: 0,
+      _impactPressureX: 0, _impactPressureY: 0,
+      _scaleX: 1, _scaleY: 1,
+      supportedLoad: 0, supported: false,
+      sleeping: false, _quietTime: 0, _wakeUntil: 0,
+      _contactTimes: new Map(), _lastExcitation: -10,
+      _staticPressureY: 0, _staticPressureX: 0,
+      _enteredJar: false,
+      _lastImpact: -10
+    };
+  }
+
+  function support(body, nx, ny) {
+    const cos = Math.cos(body.angle);
+    const sin = Math.sin(body.angle);
+    // Pressure changes the physical support envelope too. A loaded jelly's
+    // centre therefore sinks with its membrane instead of leaving a visual gap.
+    const lx = nx * body._scaleX * cos + ny * body._scaleY * sin;
+    const ly = -nx * body._scaleX * sin + ny * body._scaleY * cos;
+    let extent = 0;
+    for (const node of body.nodes) extent = Math.max(extent, node.rx * lx + node.ry * ly);
+    return extent * .975;
+  }
+
+  function recordContact(body, key, nx, ny, limit, force) {
+    const existing = body.contacts.find(contact => contact.key === key);
+    if (existing) {
+      existing.nx = nx;
+      existing.ny = ny;
+      existing.limit = Math.min(existing.limit, limit);
+      existing.force = Math.max(existing.force, force);
+      return;
+    }
+    body.contacts.push({ key, nx, ny, limit, force, depth: Math.max(0, body.r - limit) });
+  }
+
+  class World {
+    constructor(options = {}) {
+      this.bodies = [];
+      this.onMerge = options.onMerge || null;
+      this.onImpact = options.onImpact || null;
+      this.time = 0;
+      this._accumulator = 0;
+      this._lastMerge = -10;
+      this._chain = 0;
+      this._knownBodies = new Map();
+      this.gravity = { x: 0, y: GRAVITY };
+      this._gravityWakeReference = { x: 0, y: GRAVITY };
+    }
+
+    setGravity(x, y) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+      const magnitude = Math.hypot(x, y);
+      const scale = magnitude > 1600 ? 1600 / magnitude : 1;
+      const gx = x * scale, gy = y * scale;
+      const changed = Math.hypot(gx - this._gravityWakeReference.x, gy - this._gravityWakeReference.y) > 35;
+      this.gravity.x = gx;
+      this.gravity.y = gy;
+      for (const body of this.bodies) {
+        const baseline = body._sleepGravity || this._gravityWakeReference;
+        const wakeSleeping = body.sleeping && Math.hypot(gx - baseline.x, gy - baseline.y) > 35;
+        if (wakeSleeping || (!body.sleeping && changed)) {
+          this.wake(body);
+          body._lastExcitation = this.time;
+        }
+      }
+      if (changed) this._gravityWakeReference = { x: gx, y: gy };
+      return true;
+    }
+
+    shake(vx, vy) {
+      if (!Number.isFinite(vx) || !Number.isFinite(vy)) return false;
+      const magnitude = Math.hypot(vx, vy);
+      if (magnitude < .001) return true;
+      const scale = Math.min(1, 250 / magnitude);
+      const ix = vx * scale, iy = vy * scale;
+      const kick = Math.hypot(ix, iy);
+      for (const body of this.bodies) {
+        this.wake(body);
+        const phase = body.id * 2.399963229728653;
+        const variation = .93 + .07 * Math.sin(phase);
+        let dx = ix * variation - iy * .075 * Math.cos(phase);
+        let dy = iy * variation + ix * .075 * Math.cos(phase);
+        const limit = Math.min(1, 250 / Math.max(.001, Math.hypot(dx, dy)));
+        dx *= limit;
+        dy *= limit;
+        body.vx = clamp(body.vx + dx, -1300, 1300);
+        body.vy = clamp(body.vy + dy, -1300, 1300);
+        body.omega = clamp(body.omega + (dx * Math.cos(phase) + dy * Math.sin(phase)) / body.r * .16, -5, 5);
+        body._lastExcitation = this.time;
+        body._impactPressureX = Math.max(body._impactPressureX, Math.abs(dx) / 2600);
+        body._impactPressureY = Math.max(body._impactPressureY, Math.abs(dy) / 2600);
+        body.impact = Math.max(body.impact, kick / 500);
+      }
+      return true;
+    }
+
+    add(level, x, y, options = {}) {
+      const body = makeBody(level, x, y, options);
+      const bounds = boundsAt(body.y);
+      body.x = clamp(body.x, bounds.left + body.collisionRadius, bounds.right - body.collisionRadius);
+      body._lastExcitation = this.time;
+      body._wakeUntil = this.time + .75;
+      this.bodies.push(body);
+      for (const other of this.bodies) if (other !== body && Math.hypot(other.x - body.x, other.y - body.y) < other.r + body.r + 8) this.wake(other);
+      return body;
+    }
+
+    clear() {
+      this.bodies.length = 0;
+      this._accumulator = 0;
+      this.time = 0;
+      this._lastMerge = -10;
+      this._chain = 0;
+      this._knownBodies.clear();
+    }
+
+    step(dt) {
+      if (!Number.isFinite(dt) || dt <= 0) return;
+      // Drop a background tab's accumulated time instead of exploding on resume.
+      this._accumulator += Math.min(dt, .1);
+      while (this._accumulator >= FIXED_DT - 1e-10) {
+        this._substep(FIXED_DT);
+        this._accumulator -= FIXED_DT;
+      }
+    }
+
+    wake(body) {
+      const byId = new Map(this.bodies.map(item => [item.id, item]));
+      const pending = [body], visited = new Set();
+      while (pending.length) {
+        const current = pending.pop();
+        if (!current || visited.has(current.id)) continue;
+        visited.add(current.id);
+        current.sleeping = false;
+        current._quietTime = 0;
+        current._wakeUntil = Math.max(current._wakeUntil, this.time + .65);
+        current._pressureFastUntil = this.time + .8;
+        for (const contact of current.contacts) {
+          const neighbour = byId.get(contact.key);
+          if (neighbour) pending.push(neighbour);
+        }
+      }
+    }
+
+    _impact(body, nx, ny, speed, key) {
+      if (speed < 22) return;
+      if (key != null && this.time - (body._contactTimes.get(key) ?? -10) < .16) return;
+      if (key != null) body._contactTimes.set(key, this.time);
+      this.wake(body);
+      body._lastExcitation = this.time;
+      body.impact = Math.max(body.impact, Math.min(1, speed / 370));
+      const pressure = clamp(speed / 1650, 0, .42);
+      body._impactPressureX = Math.max(body._impactPressureX, pressure * nx * nx);
+      body._impactPressureY = Math.max(body._impactPressureY, pressure * ny * ny);
+      const cos = Math.cos(body.angle);
+      const sin = Math.sin(body.angle);
+      const lx = nx * cos + ny * sin;
+      const ly = -nx * sin + ny * cos;
+      const strength = Math.min(speed * .46, 185);
+      for (const node of body.nodes) {
+        const length = Math.hypot(node.rx, node.ry) || 1;
+        const facing = (node.rx * lx + node.ry * ly) / length;
+        const weight = Math.pow(Math.max(0, facing), 4);
+        node.vx -= lx * strength * weight;
+        node.vy -= ly * strength * weight;
+      }
+      if (this.time - body._lastImpact > .12 && speed > 70) {
+        body._lastImpact = this.time;
+        if (this.onImpact) this.onImpact({ body, x: body.x + nx * body.collisionRadius, y: body.y + ny * body.collisionRadius, speed });
+      }
+    }
+
+    _bounds(body, dt) {
+      const cos = Math.cos(body.angle), sin = Math.sin(body.angle);
+      const candidates = new Map();
+      const top = support(body, 0, -1);
+      if (body.y - top >= JAR.rimTop - .5 || (body.age > .15 && body.y >= JAR.rimTop - body.r * .3)) body._enteredJar = true;
+      // The mouth remains visibly open for new drops. Once a jelly has entered,
+      // an upward toss/inverted gravity catches at the rim rather than vanishing
+      // beyond the game canvas. Normal downward drops see no top collision.
+      const rimActive = body._enteredJar && (this.gravity.y < -1 || body.vy < -20);
+      if (rimActive) candidates.set('rim', { key: 'rim', nx: 0, ny: -1, depth: JAR.rimTop - (body.y - top) });
+      for (const node of body.nodes) {
+        const wx = body.x + (node.rx * cos - node.ry * sin) * body._scaleX * .975;
+        const wy = body.y + (node.rx * sin + node.ry * cos) * body._scaleY * .975;
+        if (wy < JAR.neckTop) continue;
+        const bounds = boundsAt(wy);
+        const length = Math.hypot(1, bounds.slope);
+        const contacts = [
+          { key: 'left', nx: -1 / length, ny: bounds.slope / length, depth: (bounds.left - wx) / length },
+          { key: 'right', nx: 1 / length, ny: bounds.slope / length, depth: (wx - bounds.right) / length },
+          { key: 'floor', nx: 0, ny: 1, depth: wy - FLOOR }
+        ];
+        for (const contact of contacts) {
+          if ((contact.key === 'left' && wx > bounds.left + 1) ||
+            (contact.key === 'right' && wx < bounds.right - 1)) continue;
+          const previous = candidates.get(contact.key);
+          if (!previous || contact.depth > previous.depth) candidates.set(contact.key, contact);
+        }
+      }
+      for (const contact of candidates.values()) {
+        if (contact.depth < -.65) continue;
+        const speed = Math.max(0, body.vx * contact.nx + body.vy * contact.ny);
+        if (contact.depth > 0) {
+          body.x -= contact.nx * contact.depth;
+          body.y -= contact.ny * contact.depth;
+          if (speed > 0) {
+            const bounce = speed > 80 && this.time - (body._contactTimes.get(contact.key) ?? -10) > .16 ? .1 : 0;
+            body.vx -= contact.nx * speed * (1 + bounce);
+            body.vy -= contact.ny * speed * (1 + bounce);
+          }
+          this._impact(body, contact.nx, contact.ny, speed, contact.key);
+        }
+        recordContact(body, contact.key, contact.nx, contact.ny,
+          support(body, contact.nx, contact.ny) - Math.max(0, -contact.depth), speed);
+      }
+    }
+
+    _substep(dt) {
+      this.time += dt;
+      const currentIds = new Set(this.bodies.map(body => body.id));
+      for (const body of this.bodies) {
+        if (body.sleeping && (Math.hypot(body.x - body._sleepX, body.y - body._sleepY) > .02 || Math.abs(body.angle - body._sleepAngle) > .001)) this.wake(body);
+        if (body.contacts.some(contact => typeof contact.key === 'number' && !currentIds.has(contact.key))) this.wake(body);
+      }
+      for (const body of this.bodies) {
+        body.age += dt;
+        body._stepX = body.x;
+        body._stepY = body.y;
+        body._stepAngle = body.angle;
+        body._previousNodes = body.nodes.map(node => ({ x: node.x, y: node.y }));
+        if (body.sleeping) continue;
+        body._previousContacts = body.contacts;
+        body.contacts = [];
+        body.vx = clamp(body.vx + this.gravity.x * dt, -1300, 1300);
+        body.vy = clamp(body.vy + this.gravity.y * dt, -1300, 1300);
+        body.vx *= Math.exp(-.16 * dt);
+        body.omega *= Math.exp(-AIR_ANGULAR_DRAG * dt);
+        body.omega = clamp(body.omega, -7, 7);
+        body.x += body.vx * dt;
+        body.y += body.vy * dt;
+        body.angle += body.omega * dt;
+        body.impact *= Math.exp(-6 * dt);
+        this._bounds(body, dt);
+      }
+
+      const consumed = new Set();
+      const merges = [];
+      for (let iteration = 0; iteration < 11; iteration++) {
+        for (let i = 0; i < this.bodies.length; i++) {
+          const a = this.bodies[i];
+          if (consumed.has(a.id)) continue;
+          for (let j = i + 1; j < this.bodies.length; j++) {
+            const b = this.bodies[j];
+            if (consumed.has(b.id) || consumed.has(a.id)) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distanceSq = dx * dx + dy * dy;
+            const broadRadius = a.r * Math.max(a._scaleX, a._scaleY) + b.r * Math.max(b._scaleX, b._scaleY) + .55;
+            if (distanceSq > broadRadius * broadRadius) continue;
+            const distance = Math.sqrt(distanceSq);
+            const nx = distance > 1e-7 ? dx / distance : ((a.id & 1) ? 1 : -1);
+            const ny = distance > 1e-7 ? dy / distance : 0;
+            const radiusA = support(a, nx, ny);
+            const radiusB = support(b, -nx, -ny);
+            const radius = radiusA + radiusB;
+            if (distance > radius + .55) continue;
+            if (a.level === b.level && a.age >= .2 && b.age >= .2) {
+              this.wake(a);
+              this.wake(b);
+              consumed.add(a.id);
+              consumed.add(b.id);
+              merges.push({ a, b, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+              continue;
+            }
+            if (a.sleeping && b.sleeping) continue;
+            if (a.sleeping) this.wake(a);
+            if (b.sleeping) this.wake(b);
+            const penetration = radius - distance;
+            const inverseTotal = a.inverseMass + b.inverseMass;
+            if (penetration > .025) {
+              const correction = (penetration - .025) * .86 / inverseTotal;
+              a.x -= nx * correction * a.inverseMass;
+              a.y -= ny * correction * a.inverseMass;
+              b.x += nx * correction * b.inverseMass;
+              b.y += ny * correction * b.inverseMass;
+            }
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const normalSpeed = rvx * nx + rvy * ny;
+            if (normalSpeed < 0) {
+              const restitution = normalSpeed < -85 ? .13 : 0;
+              const impulse = -(1 + restitution) * normalSpeed / inverseTotal;
+              a.vx -= nx * impulse * a.inverseMass;
+              a.vy -= ny * impulse * a.inverseMass;
+              b.vx += nx * impulse * b.inverseMass;
+              b.vy += ny * impulse * b.inverseMass;
+              // Friction opposes the relative velocity of the actual contact
+              // surfaces, including their spin. It cannot add perpetual omega
+              // to a resting stack just because its centres make a tiny slide.
+              const tangentSpeed = rvx * -ny + rvy * nx -
+                a.omega * radiusA - b.omega * radiusB;
+              const tangentMass = inverseTotal + radiusA * radiusA * a.inverseInertia +
+                radiusB * radiusB * b.inverseInertia;
+              const tangentImpulse = clamp(-tangentSpeed / tangentMass,
+                -impulse * PAIR_FRICTION, impulse * PAIR_FRICTION);
+              a.vx -= -ny * tangentImpulse * a.inverseMass;
+              a.vy -= nx * tangentImpulse * a.inverseMass;
+              b.vx += -ny * tangentImpulse * b.inverseMass;
+              b.vy += nx * tangentImpulse * b.inverseMass;
+              const rollingTransfer = this.time - Math.max(a._lastExcitation, b._lastExcitation) < .7 ? 1 : 0;
+              a.omega -= radiusA * tangentImpulse * a.inverseInertia * rollingTransfer;
+              b.omega -= radiusB * tangentImpulse * b.inverseInertia * rollingTransfer;
+              if (iteration === 0) {
+                this._impact(a, nx, ny, -normalSpeed, b.id);
+                this._impact(b, -nx, -ny, -normalSpeed, a.id);
+              }
+            }
+            recordContact(a, b.id, nx, ny, radiusA, Math.max(0, -normalSpeed));
+            recordContact(b, a.id, -nx, -ny, radiusB, Math.max(0, -normalSpeed));
+          }
+        }
+        for (const body of this.bodies) if (!consumed.has(body.id) && !body.sleeping) this._bounds(body, dt / 11);
+      }
+
+      if (merges.length) {
+        for (let i = this.bodies.length - 1; i >= 0; i--) {
+          if (consumed.has(this.bodies[i].id)) this.bodies.splice(i, 1);
+        }
+        for (const merge of merges) {
+          const level = merge.a.level + 1;
+          this._chain = this.time - this._lastMerge < 1.05 ? this._chain + 1 : 1;
+          this._lastMerge = this.time;
+          let body = null;
+          if (level < TYPES.length) {
+            body = this.add(level, merge.x, merge.y, {
+              vx: (merge.a.vx + merge.b.vx) * .25,
+              vy: Math.min(-42, (merge.a.vy + merge.b.vy) * .18),
+              angle: (merge.a.angle + merge.b.angle) * .5,
+              omega: (merge.a.omega + merge.b.omega) * .35,
+              born: true
+            });
+            this._bounds(body, dt);
+          }
+          if (this.onMerge) this.onMerge({
+            level, fromLevel: level - 1, x: merge.x, y: merge.y,
+            points: level < TYPES.length ? TYPES[level].points : 2048,
+            chain: this._chain, body
+          });
+        }
+      }
+      // Keep a resting contact through sub-pixel separation for a few frames.
+      // Otherwise load abruptly switches between neighbours, changes the soft
+      // support envelope, and forces the positional solver to pump the pile.
+      const byId = new Map(this.bodies.map(body => [body.id, body]));
+      for (const body of this.bodies) {
+        if (body.sleeping) continue;
+        for (const old of body._previousContacts || []) {
+          if (body.contacts.some(contact => contact.key === old.key)) continue;
+          if ((old._stale || 0) >= 12 || typeof old.key !== 'number') continue;
+          const neighbour = byId.get(old.key);
+          if (!neighbour) continue;
+          const dx = neighbour.x - body.x, dy = neighbour.y - body.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          const nx = dx / distance, ny = dy / distance;
+          const gap = distance - support(body, nx, ny) - support(neighbour, -nx, -ny);
+          if (gap < 1.6 && Math.hypot(body.vx - neighbour.vx, body.vy - neighbour.vy) < 28) {
+            body.contacts.push({ ...old, nx, ny, force: 0, limit: support(body, nx, ny), _stale: (old._stale || 0) + 1 });
+          }
+        }
+      }
+      this._pressure(dt);
+      for (const body of this.bodies) {
+        if (body.sleeping) continue;
+        this._contactFriction(body, dt);
+        this._membrane(body, dt);
+        for (const contact of body.contacts) body._contactTimes.set(contact.key, this.time);
+      }
+      this._sleepIslands(dt);
+      this._knownBodies = new Map(this.bodies.map(body => [body.id, body]));
+    }
+
+    _contactFriction(body, dt) {
+      if (!body.contacts.length) return;
+      const magnitude = Math.hypot(this.gravity.x, this.gravity.y);
+      const gx = magnitude > .001 ? this.gravity.x / magnitude : 0;
+      const gy = magnitude > .001 ? this.gravity.y / magnitude : 1;
+      const floor = body.contacts.find(contact => typeof contact.key === 'string' && contact.nx * gx + contact.ny * gy > .32);
+      if (floor) {
+        const radius = support(body, floor.nx, floor.ny);
+        const tx = -floor.ny, ty = floor.nx;
+        const surfaceSpeed = body.vx * tx + body.vy * ty + body.omega * radius;
+        const effectiveMass = body.inverseMass + radius * radius * body.inverseInertia;
+        const normalAcceleration = Math.max(0, this.gravity.x * floor.nx + this.gravity.y * floor.ny);
+        const normalImpulse = (normalAcceleration * dt + floor.force) / body.inverseMass;
+        const impulse = clamp(-surfaceSpeed / effectiveMass,
+          -SURFACE_FRICTION * normalImpulse, SURFACE_FRICTION * normalImpulse);
+        body.vx += tx * impulse * body.inverseMass;
+        body.vy += ty * impulse * body.inverseMass;
+        if (this.time - body._lastExcitation < .7) body.omega += radius * impulse * body.inverseInertia;
+      }
+      // Viscoelastic rolling resistance dissipates the remaining rolling mode.
+      // Apply it once per fixed step, independently of position-solver passes.
+      const angularDrag = floor ? FLOOR_ROLLING_DRAG : JELLY_ROLLING_DRAG;
+      const slidingDrag = floor ? 1.4 : body.supported ? .8 : .35;
+      body.omega *= Math.exp(-angularDrag * dt);
+      const tangentX = -gy, tangentY = gx;
+      const tangentialSpeed = body.vx * tangentX + body.vy * tangentY;
+      const slidingFactor = Math.exp(-slidingDrag * dt) - 1;
+      body.vx += tangentX * tangentialSpeed * slidingFactor;
+      body.vy += tangentY * tangentialSpeed * slidingFactor;
+      if (body.supported && this.time - body._lastExcitation > .6) {
+        body.vx *= Math.exp(-6 * dt);
+        body.vy *= Math.exp(-6 * dt);
+        body.omega *= Math.exp(-10 * dt);
+      }
+      const supportedTangentialSpeed = floor ? body.vx * -floor.ny + body.vy * floor.nx : 0;
+      if (floor && this.time - body._lastExcitation > 2 && Math.abs(supportedTangentialSpeed) < 2 && Math.abs(body.omega) < .08) {
+        body.vx -= -floor.ny * supportedTangentialSpeed;
+        body.vy -= floor.nx * supportedTangentialSpeed;
+        body.omega = 0;
+      }
+      if (Math.abs(body.omega) < .0002) body.omega = 0;
+      if (Math.abs(body.vx) < .002) body.vx = 0;
+    }
+
+    _sleepIslands(dt) {
+      const byId = new Map(this.bodies.map(body => [body.id, body]));
+      const magnitude = Math.hypot(this.gravity.x, this.gravity.y);
+      const gx = magnitude > .001 ? this.gravity.x / magnitude : 0;
+      const gy = magnitude > .001 ? this.gravity.y / magnitude : 1;
+      for (const body of this.bodies) {
+        if (body.sleeping) continue;
+        let motion = Infinity;
+        if (body._previousNodes && body._stepX != null) {
+          motion = 0;
+          const cos = Math.cos(body.angle), sin = Math.sin(body.angle);
+          const oldCos = Math.cos(body._stepAngle), oldSin = Math.sin(body._stepAngle);
+          for (let i = 0; i < body.nodes.length; i++) {
+            const node = body.nodes[i], old = body._previousNodes[i];
+            const x = body.x + node.x * cos - node.y * sin;
+            const y = body.y + node.x * sin + node.y * cos;
+            const oldX = body._stepX + old.x * oldCos - old.y * oldSin;
+            const oldY = body._stepY + old.x * oldSin + old.y * oldCos;
+            motion = Math.max(motion, Math.hypot(x - oldX, y - oldY));
+          }
+        }
+        body._frameMotion = motion;
+        const quiet = this.time > body._wakeUntil && body.age > .8 &&
+          motion < .035 && Math.hypot(body.vx, body.vy) < 16 && Math.abs(body.omega) < .15 &&
+          Math.abs(body._compressionVX) + Math.abs(body._compressionVY) < .09 &&
+          body._impactPressureX + body._impactPressureY < .004;
+        body._quietTime = quiet ? body._quietTime + dt : 0;
+      }
+      const visited = new Set();
+      for (const seed of this.bodies) {
+        if (visited.has(seed.id)) continue;
+        const island = [], pending = [seed];
+        let anchored = false;
+        while (pending.length) {
+          const body = pending.pop();
+          if (!body || visited.has(body.id)) continue;
+          visited.add(body.id);
+          island.push(body);
+          for (const contact of body.contacts) {
+            if (typeof contact.key === 'string' && contact.nx * gx + contact.ny * gy > .32) anchored = true;
+            const neighbour = byId.get(contact.key);
+            if (neighbour) pending.push(neighbour);
+          }
+        }
+        if (!anchored) continue;
+        // In a packed island, sub-pixel load redistribution can leave one small
+        // trapped body perpetually fighting its neighbours. Detect the anchored
+        // island's low-energy state, not just independent per-body counters.
+        const quietIsland = island.every(body => body.sleeping || body._quietTime > .65);
+        const settledIsland = island.every(body => body.sleeping ||
+          (body.age > 3 && this.time - body._lastExcitation > 3 && this.time > body._wakeUntil &&
+            body.contacts.length > 0 && body._frameMotion < .32 &&
+            Math.hypot(body.vx, body.vy) < 28 && Math.abs(body.omega) < .04 &&
+            body._impactPressureX + body._impactPressureY < .002));
+        if (!quietIsland && !settledIsland) continue;
+        for (const body of island) {
+          if (body.sleeping) continue;
+          body.sleeping = true;
+          body.vx = body.vy = body.omega = 0;
+          body._compressionVX = body._compressionVY = 0;
+          body._impactPressureX = body._impactPressureY = body.impact = 0;
+          body._sleepX = body.x;
+          body._sleepY = body.y;
+          body._sleepAngle = body.angle;
+          body._sleepGravity = { x: this.gravity.x, y: this.gravity.y };
+          for (const node of body.nodes) node.vx = node.vy = 0;
+        }
+      }
+    }
+
+    _pressure(dt) {
+      const byId = new Map(this.bodies.map(body => [body.id, body]));
+      const magnitude = Math.hypot(this.gravity.x, this.gravity.y);
+      const gx = magnitude > .001 ? this.gravity.x / magnitude : 0;
+      const gy = magnitude > .001 ? this.gravity.y / magnitude : 1;
+      const weightScale = Math.min(1.5, magnitude / GRAVITY);
+      const ordered = this.bodies.slice().sort((a, b) => (a.x - b.x) * gx + (a.y - b.y) * gy);
+      for (const body of ordered) body.supportedLoad = 0;
+      for (const body of ordered) {
+        const alignment = contact => contact.nx * gx + contact.ny * gy;
+        const supports = body.contacts.filter(contact => alignment(contact) > .32 &&
+          (typeof contact.key === 'string' || (byId.has(contact.key) &&
+            (byId.get(contact.key).x - body.x) * gx + (byId.get(contact.key).y - body.y) * gy > .1)));
+        body.supported = supports.length > 0;
+        body._supports = supports;
+        const totalWeight = body.r * body.r + body.supportedLoad;
+        const totalSupport = supports.reduce((sum, contact) => sum + alignment(contact) * alignment(contact), 0);
+        for (const contact of supports) {
+          const lower = byId.get(contact.key);
+          if (lower) lower.supportedLoad += totalWeight * alignment(contact) * alignment(contact) / totalSupport;
+        }
+      }
+      for (const body of ordered) {
+        if (body.sleeping) continue;
+        const supportedByJelly = body._supports.some(contact => typeof contact.key === 'number');
+        const loadRatio = body.supportedLoad / (body.r * body.r);
+        const restingPressure = body.supported ? (supportedByJelly ? .15 : .07) : 0;
+        const loadPressure = body.supported ? .13 * Math.sqrt(loadRatio) : 0;
+        const staticPressure = Math.min(.29, (restingPressure + loadPressure) * weightScale);
+        const staticRate = this.time - body._lastExcitation < .8 || this.time < body._pressureFastUntil ? 12 : 2.5;
+        body._staticPressureY += (staticPressure * gy * gy - body._staticPressureY) * (1 - Math.exp(-staticRate * dt));
+        const targetY = clamp(body._staticPressureY + body._impactPressureY, 0, .395);
+        const sideContacts = body.contacts.filter(contact => Math.abs(contact.nx) > .65);
+        body._staticPressureX += ((sideContacts.length ? .025 : 0) + staticPressure * gx * gx - body._staticPressureX) * (1 - Math.exp(-staticRate * dt));
+        const targetX = clamp(body._staticPressureX + body._impactPressureX, 0, .19);
+        const compressionDamping = this.time - body._lastExcitation < .6 ? 18 : 36;
+        body._compressionVY += ((targetY - body.compressionY) * 330 - body._compressionVY * compressionDamping) * dt;
+        body._compressionVX += ((targetX - body.compressionX) * 330 - body._compressionVX * compressionDamping) * dt;
+        body.compressionY = clamp(body.compressionY + body._compressionVY * dt, -.035, .42);
+        body.compressionX = clamp(body.compressionX + body._compressionVX * dt, -.025, .22);
+        body._impactPressureY *= Math.exp(-7 * dt);
+        body._impactPressureX *= Math.exp(-7 * dt);
+        // Nearly preserve area: pressure shortens the loaded axis and pushes the
+        // free sides outward. The remaining area change represents thickness.
+        body._scaleX = Math.pow(1 / (1 - body.compressionY), .9) * (1 - body.compressionX);
+        body._scaleY = (1 - body.compressionY) * Math.pow(1 / (1 - body.compressionX), .9);
+        this._supportTorque(body, dt);
+      }
+    }
+
+    _supportTorque(body, dt) {
+      const shape = TYPES[body.level].shape;
+      const sides = shape === 'square' || shape === 'diamond' ? 4 : shape === 'triangle' ? 3 : shape === 'pentagon' ? 5 : 0;
+      const gravityMagnitude = Math.hypot(this.gravity.x, this.gravity.y);
+      const gx = gravityMagnitude > .001 ? this.gravity.x / gravityMagnitude : 0;
+      const gy = gravityMagnitude > .001 ? this.gravity.y / gravityMagnitude : 1;
+      if (!sides || !body.supported || Math.abs(body.vx * gx + body.vy * gy) > 180) return;
+      // A jammed pile has several valid support normals. Continually steering
+      // each polygon toward their changing average would pump angular energy.
+      if (body.contacts.length > 2 || (!body._supports.some(contact => typeof contact.key === 'string') &&
+        (body._supports.length !== 1 || Math.abs(body._supports[0].nx) > .14 || Math.abs(body.vx) > 4))) return;
+      if (this.time - body._lastExcitation > 2 && body._supports.every(contact => typeof contact.key === 'number')) return;
+      let nx = 0, ny = 0;
+      for (const contact of body._supports) {
+        const alignment = contact.nx * gx + contact.ny * gy;
+        nx += contact.nx * alignment;
+        ny += contact.ny * alignment;
+      }
+      const slope = Math.atan2(ny, nx) - Math.PI / 2;
+      const offset = shape === 'diamond' ? Math.PI / 4 : 0;
+      const period = TAU / sides;
+      const target = Math.round((body.angle - slope - offset) / period) * period + slope + offset;
+      const error = target - body.angle;
+      // Contact torque rolls a corner onto its adjacent face. It is integrated,
+      // not an angle snap, and remains interruptible by subsequent collisions.
+      body.omega += (error * 54 - body.omega * 11) * dt;
+      body.omega = clamp(body.omega, -3.5, 3.5);
+    }
+
+    _membrane(body, dt) {
+      const cos = Math.cos(body.angle);
+      const sin = Math.sin(body.angle);
+      const contacts = body.contacts.map(contact => ({
+        nx: contact.nx * cos + contact.ny * sin,
+        ny: -contact.nx * sin + contact.ny * cos,
+        limit: contact.limit,
+        force: contact.force
+      }));
+      const targets = body.nodes.map(node => {
+        const wx = (node.rx * cos - node.ry * sin) * body._scaleX;
+        const wy = (node.rx * sin + node.ry * cos) * body._scaleY;
+        return { x: wx * cos + wy * sin, y: -wx * sin + wy * cos };
+      });
+      let displaced = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const target = targets[i];
+        for (const contact of contacts) {
+          const projection = target.x * contact.nx + target.y * contact.ny;
+          const compression = Math.max(0, projection - contact.limit);
+          if (compression > 0) {
+            target.x -= contact.nx * compression;
+            target.y -= contact.ny * compression;
+            displaced += compression;
+          }
+        }
+      }
+      // Pressure redistributes the indentation to free sides, rather than scaling
+      // the whole sprite. Neighbour coupling propagates the impact around its rim.
+      const bulge = Math.min(body.r * .13, displaced / body.nodes.length * 1.05);
+      for (let i = 0; i < body.nodes.length; i++) {
+        const node = body.nodes[i];
+        const target = targets[i];
+        const length = Math.hypot(node.rx, node.ry) || 1;
+        let free = 1;
+        for (const contact of contacts) {
+          const facing = (node.rx * contact.nx + node.ry * contact.ny) / length;
+          free *= 1 - Math.pow(Math.max(0, facing), 2);
+        }
+        target.x += node.rx / length * bulge * free;
+        target.y += node.ry / length * bulge * free;
+        const previous = body.nodes[(i + body.nodes.length - 1) % body.nodes.length];
+        const next = body.nodes[(i + 1) % body.nodes.length];
+        const lapX = (previous.x - previous.rx) + (next.x - next.rx) - 2 * (node.x - node.rx);
+        const lapY = (previous.y - previous.ry) + (next.y - next.ry) - 2 * (node.y - node.ry);
+        const damping = this.time - body._lastExcitation < .65 ? 11.4 : 30;
+        node.vx += ((target.x - node.x) * 245 + lapX * 42 - node.vx * damping) * dt;
+        node.vy += ((target.y - node.y) * 245 + lapY * 42 - node.vy * damping) * dt;
+        node.x += node.vx * dt;
+        node.y += node.vy * dt;
+        const offsetX = node.x - node.rx;
+        const offsetY = node.y - node.ry;
+        const offset = Math.hypot(offsetX, offsetY);
+        const maxOffset = body.r * .56;
+        if (offset > maxOffset) {
+          node.x = node.rx + offsetX / offset * maxOffset;
+          node.y = node.ry + offsetY / offset * maxOffset;
+          node.vx *= .65;
+          node.vy *= .65;
+        }
+        // Both membranes share the same contact plane, so a lower body flattens
+        // under its load while the upper body flattens against its support.
+        for (const contact of contacts) {
+          const projection = node.x * contact.nx + node.y * contact.ny;
+          const excess = Math.max(0, projection - contact.limit - .3);
+          if (excess > 0) {
+            node.x -= contact.nx * excess;
+            node.y -= contact.ny * excess;
+            const outwardSpeed = Math.max(0, node.vx * contact.nx + node.vy * contact.ny);
+            node.vx -= contact.nx * outwardSpeed * .75;
+            node.vy -= contact.ny * outwardSpeed * .75;
+          }
+        }
+        // Physical walls also constrain the membrane while a shape rotates.
+        const wx = body.x + node.x * cos - node.y * sin;
+        const wy = body.y + node.x * sin + node.y * cos;
+        const rimActive = body._enteredJar && (this.gravity.y < -1 || body.vy < -20 || body.contacts.some(contact => contact.key === 'rim'));
+        const cappedY = rimActive ? clamp(wy, JAR.rimTop, FLOOR) : Math.min(FLOOR, wy);
+        const bounds = boundsAt(cappedY);
+        const correctionX = wy >= JAR.neckTop ? clamp(wx, bounds.left, bounds.right) - wx : 0;
+        const correctionY = cappedY - wy;
+        if (correctionX || correctionY) {
+          node.x += correctionX * cos + correctionY * sin;
+          node.y += -correctionX * sin + correctionY * cos;
+          node.vx *= .7;
+          node.vy *= .7;
+        }
+      }
+    }
+  }
+
+  scope.JellyPhysics = { WIDTH, HEIGHT, WALL, FLOOR, DANGER, JAR, boundsAt, TYPES, World, makeBody, outline };
+})(globalThis);
+
+;
+(function (global) {
+  'use strict';
+
+  // The soft silhouette is supplied by the solver; lighting stays in its local
+  // coordinates so squash changes the highlight rather than scaling a sprite.
+  const TAU = Math.PI * 2;
+  let grainCanvas;
+  const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+
+  function rgba(hex, alpha) {
+    if (!hex || hex[0] !== '#') return `rgba(224,80,121,${alpha})`;
+    let value = hex.slice(1);
+    if (value.length === 3) value = value.split('').map(c => c + c).join('');
+    const rgb = parseInt(value, 16);
+    return `rgba(${rgb >> 16},${(rgb >> 8) & 255},${rgb & 255},${alpha})`;
+  }
+
+  function silhouette(ctx, points, inset = 1) {
+    const count = points.length;
+    if (!count) return;
+    const first = points[0], previous = points[count - 1];
+    ctx.beginPath();
+    ctx.moveTo((first.x + previous.x) * .5 * inset, (first.y + previous.y) * .5 * inset);
+    for (let i = 0; i < count; i++) {
+      const point = points[i], next = points[(i + 1) % count];
+      ctx.quadraticCurveTo(point.x * inset, point.y * inset,
+        (point.x + next.x) * .5 * inset, (point.y + next.y) * .5 * inset);
+    }
+    ctx.closePath();
+  }
+
+  function grain() {
+    if (grainCanvas) return grainCanvas;
+    grainCanvas = document.createElement('canvas');
+    grainCanvas.width = grainCanvas.height = 96;
+    const texture = grainCanvas.getContext('2d');
+    const pixels = texture.createImageData(96, 96);
+    let seed = 194771;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+      const sample = (seed >>> 16) & 255;
+      const shade = sample > 125 ? 255 : 104;
+      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = shade;
+      pixels.data[i + 3] = sample > 225 ? 45 : 12;
+    }
+    texture.putImageData(pixels, 0, 0);
+    return grainCanvas;
+  }
+
+  function pointsFor(body) {
+    if (body.nodes && body.nodes.length > 2) return body.nodes;
+    return global.JellyPhysics.outline(body.level, 40);
+  }
+
+  function drawBody(ctx, body, options = {}) {
+    const physics = global.JellyPhysics;
+    const type = physics.TYPES[body.level];
+    if (!type) return;
+    const points = pointsFor(body);
+    const radius = body.r || type.r;
+    const alpha = options.alpha == null ? 1 : options.alpha;
+    const scale = options.scale == null ? 1 : options.scale;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(body.x || 0, body.y || 0);
+    ctx.rotate(body.angle || 0);
+    ctx.scale(scale, scale);
+
+    if (options.outlineOnly) {
+      silhouette(ctx, points);
+      ctx.strokeStyle = rgba(type.color, .45);
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    const base = ctx.createLinearGradient(-radius * .45, -radius, radius * .4, radius);
+    base.addColorStop(0, type.light || '#ffd7e2');
+    base.addColorStop(.24, type.color);
+    base.addColorStop(.72, type.color);
+    base.addColorStop(1, type.dark || '#b83b72');
+    silhouette(ctx, points);
+    ctx.fillStyle = base;
+    ctx.fill();
+
+    ctx.save();
+    silhouette(ctx, points);
+    ctx.clip();
+
+    // The pale rim and saturated core mimic light passing through thick jelly.
+    const core = ctx.createRadialGradient(radius * .14, radius * .14, radius * .08,
+      radius * .02, radius * .09, radius * 1.08);
+    core.addColorStop(0, rgba(type.dark, .32));
+    core.addColorStop(.55, rgba(type.dark, .08));
+    core.addColorStop(.82, 'rgba(255,244,233,.16)');
+    core.addColorStop(1, 'rgba(255,255,255,.76)');
+    ctx.fillStyle = core;
+    ctx.fillRect(-radius * 1.3, -radius * 1.3, radius * 2.6, radius * 2.6);
+
+    const light = ctx.createRadialGradient(-radius * .43, -radius * .65, 0,
+      -radius * .43, -radius * .65, radius * 1.23);
+    light.addColorStop(0, 'rgba(255,255,255,.58)');
+    light.addColorStop(.4, 'rgba(255,255,255,.14)');
+    light.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = light;
+    ctx.fillRect(-radius * 1.3, -radius * 1.3, radius * 2.6, radius * 2.6);
+
+    const bounce = ctx.createRadialGradient(radius * .2, radius * .64, 0,
+      radius * .15, radius * .55, radius * .91);
+    bounce.addColorStop(0, 'rgba(255,237,190,.36)');
+    bounce.addColorStop(.8, 'rgba(255,249,230,0)');
+    ctx.fillStyle = bounce;
+    ctx.fillRect(-radius * 1.3, -radius * 1.3, radius * 2.6, radius * 2.6);
+
+    if (!options.reflection) {
+      ctx.globalAlpha *= .52;
+      ctx.fillStyle = ctx.createPattern(grain(), 'repeat');
+      ctx.fillRect(-radius * 1.3, -radius * 1.3, radius * 2.6, radius * 2.6);
+      ctx.globalAlpha /= .52;
+
+      // Use the actual deformed contour for the elongated studio reflection.
+      const arc = points.filter(p => {
+        const angle = Math.atan2(p.y, p.x);
+        return angle > -2.8 && angle < -1.63;
+      });
+      if (arc.length > 2) {
+        ctx.beginPath();
+        ctx.moveTo(arc[0].x * .86, arc[0].y * .86);
+        for (let i = 1; i < arc.length - 1; i++) {
+          const point = arc[i], next = arc[i + 1];
+          ctx.quadraticCurveTo(point.x * .86, point.y * .86,
+            (point.x + next.x) * .43, (point.y + next.y) * .43);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,.93)';
+        ctx.lineWidth = clamp(radius * .105, 1.8, 6.5);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(-radius * .13, -radius * .69);
+      ctx.rotate(-.35);
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius * .085, radius * .045, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+
+      // Tiny trapped air bubbles are fixed to the material, never flickering.
+      ctx.strokeStyle = 'rgba(255,255,255,.2)';
+      ctx.lineWidth = .65;
+      for (let i = 0; i < 4; i++) {
+        const phase = i * 2.37 + body.level * .77;
+        const reach = radius * (.26 + (i % 3) * .12);
+        const x = Math.cos(phase) * reach, y = Math.sin(phase) * reach;
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(.6, radius * (.014 + (i % 2) * .012)), 0, TAU);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    silhouette(ctx, points, .988);
+    const rim = ctx.createLinearGradient(-radius, -radius, radius, radius);
+    rim.addColorStop(0, 'rgba(255,255,255,.86)');
+    rim.addColorStop(.44, 'rgba(255,255,255,.32)');
+    rim.addColorStop(1, rgba(type.dark, .43));
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = Math.max(.8, radius * .025);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMini(canvas, level, options = {}) {
+    if (!canvas || !global.JellyPhysics) return;
+    const size = options.size || 48;
+    const dpr = Math.min(global.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    canvas.style.width = `${size}px`;
+    canvas.style.height = `${size}px`;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    const type = global.JellyPhysics.TYPES[level];
+    if (!type) return;
+    const body = global.JellyPhysics.makeBody(level, size / 2, size / 2);
+    body.angle = -.08;
+    drawBody(ctx, body, {scale: size * .4 / type.r, alpha: options.locked ? .24 : 1});
+  }
+
+  function shadow(ctx, body, floor) {
+    const distance = Math.max(0, floor - body.y - body.r);
+    const opacity = .16 * Math.exp(-distance / 85);
+    if (opacity < .008) return;
+    ctx.save();
+    ctx.translate(body.x, floor + 1);
+    ctx.scale(1, .16);
+    const radius = body.r * (1 + Math.min(distance, 160) / 220);
+    const shade = ctx.createRadialGradient(0, 0, radius * .1, 0, 0, radius);
+    shade.addColorStop(0, `rgba(129,64,80,${opacity})`);
+    shade.addColorStop(1, 'rgba(129,64,80,0)');
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function jarGeometry(physics) {
+    const jar = Object.assign({
+      neckLeft: 80, neckRight: 340, neckTop: 38, neckBottom: 94,
+      shoulderBottom: 190, bottomStart: 530, bottomRadius: 48
+    }, physics.JAR || {});
+    const bounds = typeof physics.boundsAt === 'function' ? y => physics.boundsAt(y) : y => {
+      let left = jar.neckLeft;
+      if (y > jar.neckBottom && y < jar.shoulderBottom) {
+        const t = (y - jar.neckBottom) / (jar.shoulderBottom - jar.neckBottom);
+        left += (physics.WALL - jar.neckLeft) * t * t * (3 - 2 * t);
+      } else if (y >= jar.shoulderBottom) {
+        left = physics.WALL;
+        if (y > jar.bottomStart) {
+          const t = clamp((y - jar.bottomStart) / jar.bottomRadius, 0, 1);
+          left += jar.bottomRadius * (1 - Math.sqrt(1 - t * t));
+        }
+      }
+      return {left, right: physics.WIDTH - left, slope: 0};
+    };
+    return {jar, bounds};
+  }
+
+  // Sampling the exact collision boundary keeps glass, clipping and collisions
+  // in agreement, including the narrowed mouth and curved bottom corners.
+  function jarContour(ctx, geometry, floor, options = {}) {
+    const top = options.top == null ? geometry.jar.neckTop : options.top;
+    const inset = options.inset || 0;
+    const rows = [];
+    for (let y = top; y < floor; y += 3) rows.push(y);
+    rows.push(floor);
+    ctx.beginPath();
+    for (let i = 0; i < rows.length; i++) {
+      const y = rows[i], x = geometry.bounds(y).left + inset;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const y = rows[i];
+      ctx.lineTo(geometry.bounds(y).right - inset, y);
+    }
+    if (options.close !== false) ctx.closePath();
+  }
+
+  function glassSide(ctx, geometry, side, start, end, inset) {
+    ctx.beginPath();
+    for (let y = start; y <= end; y += 3) {
+      const edges = geometry.bounds(y);
+      const x = side === 'left' ? edges.left + inset : edges.right - inset;
+      if (y === start) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+
+  function glassLip(ctx, geometry, width, front) {
+    const {jar} = geometry;
+    const centerX = width / 2, centerY = jar.neckTop + 2;
+    const inner = (jar.neckRight - jar.neckLeft) / 2;
+    const outer = inner + 12;
+    const from = front ? 0 : Math.PI, to = front ? Math.PI : TAU;
+    const glass = ctx.createLinearGradient(0, centerY - 12, 0, centerY + 13);
+    glass.addColorStop(0, 'rgba(255,255,255,.9)');
+    glass.addColorStop(.48, 'rgba(247,226,232,.28)');
+    glass.addColorStop(1, 'rgba(203,153,170,.48)');
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY, outer, 12, 0, from, to);
+    ctx.ellipse(centerX, centerY, inner, 7, 0, to, from, true);
+    ctx.closePath();
+    ctx.fillStyle = glass;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY, outer, 12, 0, from, to);
+    ctx.strokeStyle = front ? 'rgba(255,255,255,.93)' : 'rgba(173,121,139,.35)';
+    ctx.lineWidth = front ? 2.6 : 1.3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(centerX, centerY, inner, 7, 0, from, to);
+    ctx.strokeStyle = front ? 'rgba(168,112,131,.39)' : 'rgba(255,255,255,.87)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  function drawScene(ctx, world, options = {}) {
+    const physics = global.JellyPhysics;
+    if (!ctx || !physics) return;
+    const {WIDTH: width, HEIGHT: height, FLOOR: floor, DANGER: dangerY} = physics;
+    const geometry = jarGeometry(physics);
+    const {jar, bounds} = geometry;
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+
+    // The canvas has no rectangular background. Only the actual glass vessel,
+    // its contents and its short contact shadow contribute nontransparent pixels.
+    ctx.save();
+    ctx.translate(width / 2, floor + 9);
+    ctx.scale(1, .065);
+    const grounding = ctx.createRadialGradient(0, 0, 25, 0, 0, width * .42);
+    grounding.addColorStop(0, 'rgba(146,88,109,.19)');
+    grounding.addColorStop(.65, 'rgba(146,88,109,.08)');
+    grounding.addColorStop(1, 'rgba(146,88,109,0)');
+    ctx.fillStyle = grounding;
+    ctx.beginPath();
+    ctx.arc(0, 0, width * .42, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    const studio = ctx.createLinearGradient(0, jar.neckTop, 0, floor);
+    studio.addColorStop(0, 'rgba(255,248,249,.59)');
+    studio.addColorStop(.45, 'rgba(255,246,248,.76)');
+    studio.addColorStop(1, 'rgba(244,206,218,.45)');
+    jarContour(ctx, geometry, floor);
+    ctx.fillStyle = studio;
+    ctx.fill();
+
+    ctx.save();
+    jarContour(ctx, geometry, floor);
+    ctx.clip();
+    const softbox = ctx.createRadialGradient(width * .47, height * .36, 4,
+      width * .47, height * .36, width * .59);
+    softbox.addColorStop(0, 'rgba(255,255,255,.52)');
+    softbox.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = softbox;
+    ctx.fillRect(0, jar.neckTop, width, floor - jar.neckTop);
+
+    const bottomGlass = ctx.createLinearGradient(0, floor - 18, 0, floor);
+    bottomGlass.addColorStop(0, 'rgba(234,194,208,0)');
+    bottomGlass.addColorStop(.6, 'rgba(230,186,202,.12)');
+    bottomGlass.addColorStop(1, 'rgba(255,255,255,.6)');
+    ctx.fillStyle = bottomGlass;
+    ctx.fillRect(0, floor - 18, width, 18);
+    ctx.restore();
+
+    // The rear half of an open glass ring sits behind anything being dropped;
+    // the front half is painted last, leaving the opening visibly hollow.
+    glassLip(ctx, geometry, width, false);
+    const bodies = world.bodies.slice().sort((a, b) => a.y - b.y);
+    ctx.save();
+    jarContour(ctx, geometry, floor, {top: -120});
+    ctx.clip();
+    for (const body of bodies) shadow(ctx, body, floor);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, floor - 9, width, 9);
+    ctx.clip();
+    for (const body of bodies) {
+      const distance = floor - body.y - body.r;
+      if (distance > 35) continue;
+      ctx.save();
+      ctx.translate(0, floor * 1.18 - 8);
+      ctx.scale(1, -.18);
+      drawBody(ctx, body, {alpha: .08 * clamp(1 - distance / 65, 0, 1), reflection: true});
+      ctx.restore();
+    }
+    ctx.restore();
+
+    const danger = clamp(options.danger || 0, 0, 1);
+    const dangerEdges = bounds(dangerY);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(dangerEdges.left + 9, dangerY);
+    ctx.lineTo(dangerEdges.right - 9, dangerY);
+    ctx.strokeStyle = danger > 0 ? `rgba(181,57,78,${.42 + danger * .45})` : 'rgba(153,91,111,.24)';
+    ctx.lineWidth = danger > 0 ? 1.5 : 1;
+    ctx.setLineDash(danger > 0 ? [] : [3, 6]);
+    ctx.stroke();
+    ctx.restore();
+
+    if (options.showAim && physics.TYPES[options.currentLevel]) {
+      const type = physics.TYPES[options.currentLevel];
+      const aimX = clamp(options.aimX == null ? width / 2 : options.aimX,
+        jar.neckLeft + type.r + 1, jar.neckRight - type.r - 1);
+      const bottomBounds = bounds(floor - type.r);
+      let endY = floor - type.r;
+      // Near the curved heel the aim trail ends on the actual jar boundary.
+      if (aimX - type.r < bottomBounds.left || aimX + type.r > bottomBounds.right) {
+        for (let y = jar.shoulderBottom; y < floor - type.r; y += 2) {
+          const edges = bounds(y + type.r);
+          if (aimX - type.r < edges.left || aimX + type.r > edges.right) { endY = y; break; }
+        }
+      }
+      for (const body of bodies) {
+        const reach = type.r + body.r;
+        const dx = Math.abs(body.x - aimX);
+        if (dx < reach) endY = Math.min(endY, body.y - Math.sqrt(reach * reach - dx * dx));
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(aimX, 77 + type.r * .25);
+      ctx.lineTo(aimX, Math.max(90, endY));
+      ctx.setLineDash([2, 7]);
+      ctx.strokeStyle = rgba(type.dark, .25);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.ellipse(aimX, endY + type.r * .75, type.r * .55, 3, 0, 0, TAU);
+      ctx.fillStyle = rgba(type.color, .14);
+      ctx.fill();
+      ctx.restore();
+      const preview = physics.makeBody(options.currentLevel, aimX, 56);
+      preview.angle = -.08;
+      drawBody(ctx, preview, {alpha: options.dropReady === false ? .48 : 1});
+    }
+    for (const body of bodies) drawBody(ctx, body);
+    ctx.restore();
+
+    // A broad pale edge plus a restrained rose edge describes thick glass. Both
+    // follow the real shoulders and rounded heel instead of outlining a box.
+    jarContour(ctx, geometry, floor, {close: false});
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,.88)';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    jarContour(ctx, geometry, floor, {close: false});
+    ctx.strokeStyle = 'rgba(172,120,140,.37)';
+    ctx.lineWidth = 1.35;
+    ctx.stroke();
+
+    glassSide(ctx, geometry, 'left', jar.neckTop + 20, floor - 8, 4.5);
+    ctx.strokeStyle = 'rgba(255,255,255,.74)';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+    glassSide(ctx, geometry, 'right', jar.neckTop + 20, floor - 12, 4);
+    ctx.strokeStyle = 'rgba(255,255,255,.52)';
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+
+    glassSide(ctx, geometry, 'left', jar.neckBottom + 20, jar.shoulderBottom + 160, 12);
+    ctx.strokeStyle = 'rgba(255,255,255,.34)';
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    glassSide(ctx, geometry, 'right', jar.shoulderBottom - 20, jar.shoulderBottom + 115, 12);
+    ctx.strokeStyle = 'rgba(255,255,255,.23)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    glassLip(ctx, geometry, width, true);
+    if (options.focused) {
+      jarContour(ctx, geometry, floor, {close: false, inset: -6});
+      ctx.strokeStyle = 'rgba(164,71,106,.7)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(width / 2, jar.neckTop + 2, (jar.neckRight - jar.neckLeft) / 2 + 17, 17, 0, Math.PI, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  global.JellyRenderer = Object.freeze({drawBody, drawMini, drawScene});
+})(globalThis);
+
+;
+(function (global) {
+  'use strict';
+
+  const BASE_GRAVITY = 1060;
+  const SENSOR_TIMEOUT = 4000;
+  const UPDATE_INTERVAL = 1000 / 30;
+  const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+  const vector = value => value && ['x', 'y', 'z'].every(axis => Number.isFinite(value[axis]))
+    ? {x: value.x, y: value.y, z: value.z} : null;
+  const magnitude = value => Math.hypot(value.x, value.y, value.z);
+
+  // Keep the handset-tested downhill convention separate from linear inertia.
+  // Their signs differ: reusing the inertial projection reversed this phone's
+  // gravity. Native gravity and browser proper acceleration are not universal
+  // synonyms, so this convention still needs verification on the target phone.
+  function gravityProject(value, angle) {
+    const radians = angle * Math.PI / 180;
+    const c = Math.cos(radians), s = Math.sin(radians);
+    return {x: value.x * c - value.y * s, y: -value.x * s - value.y * c};
+  }
+
+  // Linear acceleration describes the moving container. Jelly gets the
+  // opposite impulse, expressed with canvas y downward after screen rotation.
+  function inertialProject(value, angle) {
+    const radians = angle * Math.PI / 180;
+    const c = Math.cos(radians), s = Math.sin(radians);
+    return {x: -value.x * c + value.y * s, y: value.x * s + value.y * c};
+  }
+
+  class JellyMotion {
+    constructor(options = {}) {
+      this.onGravity = options.onGravity || function () {};
+      this.onShake = options.onShake || function () {};
+      this.onState = options.onState || function () {};
+      this.isPlaying = options.isPlaying || (() => true);
+      this._status = 'off';
+      this._enabled = false;
+      this._token = 0;
+      this._pendingEnable = null;
+      this._interval = null;
+      this._timeout = null;
+      this._listening = false;
+      this._orientationTarget = null;
+      this._onMotion = event => this._motion(event);
+      this._onVisibility = () => this._resetSample(this._now());
+      this._onOrientation = () => this._resetSample(this._now());
+      this._resetSample(0);
+    }
+
+    get active() { return this._enabled && this._status === 'active'; }
+    get status() { return this._status; }
+
+    _now() { return global.performance && global.performance.now ? global.performance.now() : Date.now(); }
+
+    _state(status, message) {
+      this._status = status;
+      this.onState(status, message || '');
+    }
+
+    async enable() {
+      if (this._pendingEnable) return this._pendingEnable;
+      if (this._enabled) return true;
+      // _enable invokes requestPermission before its first await, preserving the
+      // click's transient activation rather than requesting from a later task.
+      const task = this._enable();
+      this._pendingEnable = task;
+      try { return await task; }
+      finally { if (this._pendingEnable === task) this._pendingEnable = null; }
+    }
+
+    async _enable() {
+      const token = ++this._token;
+      if (!global.isSecureContext) {
+        this._state('unavailable', '重力感应需要在支持的手机浏览器中通过安全页面打开。');
+        return false;
+      }
+      const MotionEvent = global.DeviceMotionEvent;
+      if (!MotionEvent || typeof global.addEventListener !== 'function') {
+        this._state('unavailable', '这个浏览器不支持重力感应，请换手机浏览器打开。');
+        return false;
+      }
+      this._enabled = true;
+      try {
+        if (typeof MotionEvent.requestPermission === 'function') {
+          this._state('requesting', '请允许浏览器使用动作与方向。');
+          const permission = await MotionEvent.requestPermission();
+          if (token !== this._token || !this._enabled) return false;
+          if (permission !== 'granted') {
+            this._enabled = false;
+            this._state('denied', '没有获得动作权限。你可以在浏览器设置中允许后再试。');
+            return false;
+          }
+        }
+        if (token !== this._token || !this._enabled) return false;
+        this._resetSample(this._now());
+        global.addEventListener('devicemotion', this._onMotion, {passive: true});
+        global.addEventListener('orientationchange', this._onOrientation, {passive: true});
+        if (global.document) global.document.addEventListener('visibilitychange', this._onVisibility);
+        const orientation = global.screen && global.screen.orientation;
+        if (orientation && typeof orientation.addEventListener === 'function') {
+          orientation.addEventListener('change', this._onOrientation);
+          this._orientationTarget = orientation;
+        }
+        this._listening = true;
+        this._state('waiting', '等手机传来第一条重力数据。');
+        this._interval = global.setInterval(() => this._tick(), UPDATE_INTERVAL);
+        this._timeout = global.setTimeout(() => {
+          if (token !== this._token || !this._enabled || this.active) return;
+          this._enabled = false;
+          this._cleanup();
+          this._state('unavailable', '没有收到重力数据，请换手机浏览器打开。');
+        }, SENSOR_TIMEOUT);
+        return true;
+      } catch (error) {
+        if (token !== this._token || !this._enabled) return false;
+        this._enabled = false;
+        this._cleanup();
+        if (error && (error.name === 'NotAllowedError' || error.name === 'SecurityError')) {
+          this._state('denied', '动作权限没有开启，请通过按钮允许浏览器使用。');
+        } else {
+          this._state('error', '重力感应没有开启成功，请重新点击试试。');
+        }
+        return false;
+      }
+    }
+
+    _cleanup() {
+      if (this._interval != null) global.clearInterval(this._interval);
+      if (this._timeout != null) global.clearTimeout(this._timeout);
+      this._interval = this._timeout = null;
+      if (this._listening) {
+        global.removeEventListener('devicemotion', this._onMotion);
+        global.removeEventListener('orientationchange', this._onOrientation);
+        if (global.document) global.document.removeEventListener('visibilitychange', this._onVisibility);
+        if (this._orientationTarget) this._orientationTarget.removeEventListener('change', this._onOrientation);
+      }
+      this._orientationTarget = null;
+      this._listening = false;
+    }
+
+    disable() {
+      this._token++;
+      this._enabled = false;
+      this._pendingEnable = null;
+      this._cleanup();
+      this._resetSample(this._now());
+      this.onGravity(0, BASE_GRAVITY);
+      this._state('off', '重力感应已关闭。');
+    }
+
+    dispose() { this.disable(); }
+
+    _resetSample(now) {
+      this._sensorGravity = null;
+      this._filteredGravity = null;
+      this._pendingGravity = null;
+      this._sentGravity = null;
+      this._sampleTime = null;
+      this._readingTime = -Infinity;
+      this._lastOutput = -Infinity;
+      this._lastShake = -Infinity;
+      this._lastImpulseLinear = null;
+      this._shakeArmed = false;
+      this._resumeUntil = now + 220;
+      this._playing = false;
+      this._hasLinear = null;
+      this._zDirection = 1;
+    }
+
+    _gate(now) {
+      const playing = !(global.document && global.document.hidden) && !!this.isPlaying();
+      if (playing !== this._playing) {
+        this._resetSample(now);
+        this._playing = playing;
+      }
+      return playing;
+    }
+
+    _screenAngle() {
+      const angle = global.screen && global.screen.orientation && global.screen.orientation.angle;
+      if (Number.isFinite(angle)) return angle;
+      return Number.isFinite(global.orientation) ? global.orientation : 0;
+    }
+
+    _motion(event) {
+      if (!this._enabled || !this._listening) return;
+      const including = vector(event.accelerationIncludingGravity);
+      // Null is unavailable, never a stationary zero. A nonzero complete vector
+      // also avoids claiming hardware support from empty all-zero events.
+      if (!including || magnitude(including) < .2 || magnitude(including) > 100) return;
+      const now = this._now();
+      const playing = this._gate(now);
+      if (!this.active) {
+        if (this._timeout != null) global.clearTimeout(this._timeout);
+        this._timeout = null;
+        this._state('active', '重力感应已开启，轻轻倾斜或摇一摇手机。');
+      }
+      if (!playing) return;
+      const gap = this._sampleTime == null ? 0 : now - this._sampleTime;
+      if (gap > 260) {
+        this._resetSample(now);
+        this._playing = true;
+      }
+      const dt = this._sampleTime == null ? 1 / 60 : clamp((now - this._sampleTime) / 1000, .001, .1);
+      this._sampleTime = now;
+      this._readingTime = now;
+      const linear = vector(event.acceleration);
+      if (this._hasLinear !== null && this._hasLinear !== !!linear) {
+        this._sensorGravity = null;
+        this._shakeArmed = false;
+        this._resumeUntil = now + 220;
+      }
+      this._hasLinear = !!linear;
+      let gravity, movement;
+      if (linear) {
+        gravity = {x: including.x - linear.x, y: including.y - linear.y, z: including.z - linear.z};
+        movement = linear;
+      } else {
+        if (!this._sensorGravity) this._sensorGravity = {...including};
+        const blend = 1 - Math.exp(-dt / .42);
+        for (const axis of ['x', 'y', 'z']) this._sensorGravity[axis] += (including[axis] - this._sensorGravity[axis]) * blend;
+        gravity = this._sensorGravity;
+        movement = {x: including.x - gravity.x, y: including.y - gravity.y, z: including.z - gravity.z};
+      }
+      const projected = gravityProject(gravity, this._screenAngle());
+      let gx = clamp(projected.x * 108, -1300, 1300);
+      let gy = clamp(projected.y * 108, -1300, 1300);
+      const length = Math.hypot(gx, gy);
+      if (length > 1600) { gx *= 1600 / length; gy *= 1600 / length; }
+      if (!this._filteredGravity) this._filteredGravity = {x: gx, y: gy};
+      const blend = 1 - Math.exp(-dt / .16);
+      this._filteredGravity.x += (gx - this._filteredGravity.x) * blend;
+      this._filteredGravity.y += (gy - this._filteredGravity.y) * blend;
+      this._pendingGravity = {
+        x: Math.abs(this._filteredGravity.x) < 24 ? 0 : this._filteredGravity.x,
+        y: Math.abs(this._filteredGravity.y) < 24 ? 0 : this._filteredGravity.y
+      };
+
+      const strength = magnitude(movement);
+      if (strength < 2.5) this._shakeArmed = true;
+      if (now < this._resumeUntil || strength < 5 || now - this._lastShake < 180) return;
+      const previous = this._lastImpulseLinear;
+      const reversed = previous && movement.x * previous.x + movement.y * previous.y + movement.z * previous.z < -.45 * strength * magnitude(previous);
+      if (!this._shakeArmed && !reversed) return;
+      const inertial = inertialProject(movement, this._screenAngle());
+      let vx = inertial.x * 15, vy = inertial.y * 15;
+      if (Math.abs(movement.z) > Math.hypot(movement.x, movement.y)) {
+        this._zDirection *= -1;
+        vx += this._zDirection * Math.min(85, Math.abs(movement.z) * 8);
+        vy -= Math.sign(movement.z) * Math.min(100, Math.abs(movement.z) * 10);
+      }
+      vx = clamp(vx, -180, 180); vy = clamp(vy, -180, 180);
+      const impulseLength = Math.hypot(vx, vy);
+      if (impulseLength > 250) { vx *= 250 / impulseLength; vy *= 250 / impulseLength; }
+      this._lastShake = now;
+      this._shakeArmed = false;
+      this._lastImpulseLinear = {...movement};
+      this.onShake(vx, vy);
+    }
+
+    _tick() {
+      if (!this._enabled) return;
+      const now = this._now();
+      if (!this._gate(now) || !this.active || !this._pendingGravity || now - this._readingTime > 250) return;
+      if (now - this._lastOutput < UPDATE_INTERVAL - .01) return;
+      const next = this._pendingGravity, previous = this._sentGravity;
+      if (previous && Math.hypot(next.x - previous.x, next.y - previous.y) < 8) return;
+      this._sentGravity = {...next};
+      this._lastOutput = now;
+      this.onGravity(next.x, next.y);
+    }
+  }
+
+  global.JellyMotion = JellyMotion;
+})(globalThis);
+
+;
+(function () {
+  'use strict';
+  const P = window.JellyPhysics, R = window.JellyRenderer;
+  if (!P || !R) return;
+  const $ = id => document.getElementById(id);
+  const canvas = $('game-canvas'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const stored = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
+  const persist = (key, value) => { try { localStorage.setItem(key, String(value)); } catch (_) {} };
+  let best = Math.max(0, Number(stored('jelly-merge-best')) || 0);
+  let sound = stored('jelly-merge-muted') !== 'true';
+  let audio, lastSound = 0, audioDisabled = false;
+  let state = 'playing', score = 0, maxLevel = 0, current = 0, next = 0;
+  let lastSpawn = 0, spawnStreak = 2;
+  let aimX = 210, cooldown = 0, dangerTime = 0, hasDropped = false;
+  let lastFrame = 0, elapsed = 0, comboTime = 0, lastMerge = -10, chain = 0;
+  let pointer = null, focusReturn = null, particles = [], floats = [];
+  let announcedLevel = 0;
+  let motionMessageTimer = null;
+
+  function activateAudio() {
+    if (!sound || audioDisabled) return;
+    try {
+      if (!audio) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (!Audio) { audioDisabled = true; return; }
+        audio = new Audio();
+      }
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+    } catch (_) { audioDisabled = true; }
+  }
+
+  function note(frequency, length, volume, bend) {
+    if (!sound || !audio || audio.state !== 'running') return;
+    try {
+      const t = audio.currentTime, oscillator = audio.createOscillator(), gain = audio.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(frequency, t);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(50, bend || frequency * .5), t + length);
+      gain.gain.setValueAtTime(.001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + .008);
+      gain.gain.exponentialRampToValueAtTime(.001, t + length);
+      oscillator.connect(gain); gain.connect(audio.destination);
+      oscillator.start(t); oscillator.stop(t + length + .02);
+      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    } catch (_) {}
+  }
+
+  function announce(message) { $('announcement').textContent = message; }
+
+  const world = new P.World({
+    onMerge(event) {
+      score += event.points;
+      if (score > best) { best = score; persist('jelly-merge-best', best); }
+      const newMax = Math.min(P.TYPES.length - 1, event.level);
+      if (newMax > maxLevel) maxLevel = newMax;
+      chain = elapsed - lastMerge < 1.35 ? chain + 1 : 1;
+      lastMerge = elapsed;
+      if (chain > 1 || event.level === P.TYPES.length) {
+        $('combo').textContent = event.level === P.TYPES.length ? '太阳糖，甜蜜满分！' : `${chain} 连啵！`;
+        $('combo').classList.add('visible'); comboTime = 1.25;
+      }
+      floats.push({x:event.x,y:event.y,text:`+${event.points}`,age:0});
+      if (!motion.matches) {
+        const color = P.TYPES[newMax].color;
+        for (let i = 0; i < 11; i++) {
+          const a = Math.random() * Math.PI * 2, speed = 35 + Math.random() * 80;
+          particles.push({x:event.x,y:event.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-35,age:0,color,r:1.5+Math.random()*2.5});
+        }
+      }
+      $('score').textContent = score;
+      $('best-score').textContent = best;
+      note(280 + newMax * 62, .25, .055, 600 + newMax * 95);
+      if (newMax > announcedLevel) {
+        announcedLevel = newMax;
+        announce(`合成了${P.TYPES[newMax].name}，得分 ${score}。`);
+      }
+    },
+    onImpact(event) {
+      if (elapsed - lastSound < .09 || event.speed < 100) return;
+      lastSound = elapsed;
+      note(130 + event.body.level * 20 + Math.min(event.speed, 600) * .1, .115, .024, 70);
+    }
+  });
+
+  function motionMessage(message, duration = 4200) {
+    if (motionMessageTimer !== null) clearTimeout(motionMessageTimer);
+    $('motion-message').textContent = message;
+    $('motion-message').hidden = !message;
+    if (message && duration) motionMessageTimer = setTimeout(() => {
+      $('motion-message').hidden = true;
+      motionMessageTimer = null;
+    }, duration);
+  }
+
+  const motionController = window.JellyMotion ? new window.JellyMotion({
+    onGravity(x, y) { world.setGravity(x, y); },
+    onShake(vx, vy) { if (state === 'playing' && !document.hidden) world.shake(vx, vy); },
+    isPlaying() { return state === 'playing' && !document.hidden; },
+    onState(status, message) {
+      const pending = status === 'requesting';
+      const enabled = status === 'active' || status === 'waiting';
+      $('motion-button').disabled = pending;
+      $('motion-button').setAttribute('aria-pressed', String(enabled));
+      $('motion-button').setAttribute('aria-label', pending ? '正在请求重力权限' : enabled ? '关闭重力感应' : '开启重力感应');
+      if (status === 'active') motionMessage('重力感应已开启，倾斜或摇晃手机试试。');
+      else if (status === 'waiting') motionMessage('轻轻倾斜手机，正在接收重力感应…', 0);
+      else if (status === 'off') motionMessage('重力感应已关闭。', 2200);
+      else if (status !== 'requesting') motionMessage(message || '当前浏览器无法使用重力感应。', 6000);
+    }
+  }) : null;
+
+  function randomLevel() {
+    const weights = maxLevel < 2 ? [.50, .36, .14] :
+      maxLevel < 4 ? [.42, .32, .22, .04] : [.34, .30, .27, .09];
+    const choices = weights.map((weight, level) => ({weight, level}))
+      .filter(choice => spawnStreak < 2 || choice.level !== lastSpawn);
+    let draw = Math.random() * choices.reduce((sum, choice) => sum + choice.weight, 0);
+    let selected = choices[choices.length - 1].level;
+    for (const choice of choices) {
+      draw -= choice.weight;
+      if (draw < 0) { selected = choice.level; break; }
+    }
+    spawnStreak = selected === lastSpawn ? spawnStreak + 1 : 1;
+    lastSpawn = selected;
+    return selected;
+  }
+
+  function drawPreview(target, level, size, locked) {
+    R.drawMini(target, level, {size, locked});
+    target.setAttribute('aria-label', P.TYPES[level].name);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(P.WIDTH * dpr); canvas.height = Math.round(P.HEIGHT * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (P.JAR && P.boundsAt) {
+      const rows = [];
+      for (let y = P.JAR.neckTop; y < P.FLOOR; y += 6) rows.push(y);
+      rows.push(P.FLOOR);
+      const edge = (y, side) => `${(P.boundsAt(y)[side] / P.WIDTH * 100).toFixed(3)}% ${(y / P.HEIGHT * 100).toFixed(3)}%`;
+      const points = rows.map(y => edge(y, 'left')).concat(rows.slice().reverse().map(y => edge(y, 'right')));
+      $('jar').style.setProperty('--jar-clip', `polygon(${points.join(',')})`);
+    }
+  }
+
+  function setAim(value) {
+    const radius = P.TYPES[current].r + 2;
+    const left = P.JAR ? P.JAR.neckLeft : P.WALL;
+    const right = P.JAR ? P.JAR.neckRight : P.WIDTH - P.WALL;
+    aimX = clamp(Number(value), left + radius, right - radius);
+  }
+
+  function drop() {
+    if (state !== 'playing' || cooldown > 0) return false;
+    activateAudio();
+    hasDropped = true;
+    $('empty-hint').classList.add('is-gone');
+    $('empty-hint').setAttribute('aria-hidden', 'true');
+    world.add(current, aimX, 56, {vy:36,angle:(Math.random()-.5)*.3,omega:(Math.random()-.5)*.9});
+    current = next; next = randomLevel(); cooldown = .42;
+    setAim(aimX);
+    return true;
+  }
+
+  function syncControls() {
+    $('sound-button').setAttribute('aria-pressed', String(!sound));
+    $('sound-button').setAttribute('aria-label', sound ? '关闭音效' : '开启音效');
+    $('pause-button').setAttribute('aria-pressed', String(state === 'paused'));
+    $('pause-button').setAttribute('aria-label', state === 'paused' ? '继续游戏' : '暂停游戏');
+    $('pause-button').disabled = state === 'restart' || state === 'over';
+    $('restart-button').disabled = state === 'restart';
+    const disabled = state !== 'playing';
+    canvas.setAttribute('aria-disabled', String(disabled));
+  }
+
+  function showOverlay(mode) {
+    if (state === 'over' && mode !== 'restart') return;
+    focusReturn = document.activeElement;
+    state = mode;
+    const content = {
+      paused:['休息一下','果冻也陪你歇一会儿。','继续碰一碰',null],
+      restart:['重新装一罐？','这一罐的果冻会清空，最好成绩会留下。','重新开始','继续这一局'],
+      over:['这罐装满啦','', '再来一罐',null]
+    }[mode];
+    $('overlay-title').textContent = content[0];
+    $('overlay-text').textContent = mode === 'over' ? `收获了 ${score} 分，合成到${P.TYPES[maxLevel].name}。\n这次，让它们靠得更近一点。` : content[1];
+    $('overlay-primary').textContent = content[2];
+    $('overlay-secondary').hidden = !content[3];
+    $('overlay-secondary').textContent = content[3] || '';
+    $('overlay').hidden = false;
+    drawPreview($('overlay-jelly'), mode === 'paused' ? Math.max(3,maxLevel) : maxLevel, 130);
+    syncControls();
+    $('overlay-primary').focus({preventScroll:true});
+    if (mode === 'over') announce(`这一罐装满了。最终得分 ${score}。`);
+  }
+
+  function resume() {
+    if (state === 'over') return;
+    state = 'playing'; $('overlay').hidden = true; syncControls();
+    if (focusReturn && focusReturn.isConnected) focusReturn.focus({preventScroll:true});
+    else canvas.focus({preventScroll:true});
+    lastFrame = performance.now();
+  }
+
+  function reset() {
+    world.clear(); score = 0; maxLevel = 0; announcedLevel = 0;
+    current = 0; next = 0; lastSpawn = 0; spawnStreak = 2;
+    cooldown = 0; dangerTime = 0; hasDropped = false;
+    chain = 0; lastMerge = -10; comboTime = 0; elapsed = 0; particles = []; floats = [];
+    $('score').textContent = 0; $('best-score').textContent = best;
+    $('empty-hint').classList.remove('is-gone'); $('empty-hint').setAttribute('aria-hidden','false'); $('danger-hint').hidden = true;
+    $('combo').classList.remove('visible'); $('overlay').hidden = true;
+    state = 'playing'; setAim(210); syncControls();
+    announce('新的一罐，开始碰一碰。');
+    lastFrame = performance.now();
+  }
+
+  function checkDanger(dt) {
+    // The loss line measures a pile against downward gravity. Turning the jar
+    // upward or sideways is deliberate mixing, not a permanently full jar.
+    if (world.gravity.y <= Math.abs(world.gravity.x) * .5) {
+      dangerTime = 0;
+      $('danger-hint').hidden = true;
+      return;
+    }
+    const crowded = world.bodies.some(body => {
+      if (body.age <= 1.2 || Math.abs(body.vy) >= 90) return false;
+      const cos = Math.cos(body.angle), sin = Math.sin(body.angle);
+      return body.nodes.some(node => body.y + node.x * sin + node.y * cos < P.DANGER);
+    });
+    dangerTime = crowded ? dangerTime + dt : Math.max(0, dangerTime - dt * 2);
+    $('danger-hint').hidden = dangerTime < .35;
+    if (dangerTime >= 2.2) showOverlay('over');
+  }
+
+  function renderEffects() {
+    ctx.save();
+    if (!motion.matches) for (const particle of particles) {
+      ctx.globalAlpha = Math.max(0, 1 - particle.age / .65) * .75;
+      ctx.fillStyle = particle.color; ctx.beginPath();
+      ctx.arc(particle.x, particle.y, particle.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.font = '600 20px Georgia, serif'; ctx.fillStyle = '#8b3657';
+    for (const item of floats) {
+      ctx.globalAlpha = Math.min(1, Math.max(0, 1 - item.age / .85) * 2);
+      ctx.fillText(item.text, item.x, item.y - (motion.matches ? 0 : item.age * 38));
+    }
+    ctx.restore();
+  }
+
+  function frame(timestamp) {
+    const dt = Math.min(.05, Math.max(0, (timestamp - (lastFrame || timestamp)) / 1000));
+    lastFrame = timestamp;
+    if (state === 'playing') {
+      elapsed += dt; cooldown = Math.max(0, cooldown - dt);
+      world.step(dt); checkDanger(dt);
+      for (const item of particles) { item.age += dt; item.x += item.vx * dt; item.y += item.vy * dt; item.vy += 190 * dt; }
+      for (const item of floats) item.age += dt;
+      particles = particles.filter(p => p.age < .65); floats = floats.filter(p => p.age < .85);
+      if (comboTime > 0) { comboTime -= dt; if (comboTime <= 0) $('combo').classList.remove('visible'); }
+    }
+    R.drawScene(ctx, world, {time:elapsed,aimX,currentLevel:current,showAim:state === 'playing',dropReady:cooldown === 0,danger:clamp(dangerTime/2.2,0,1),reducedMotion:motion.matches,focused:document.activeElement === canvas});
+    renderEffects();
+    requestAnimationFrame(frame);
+  }
+
+  function eventAim(event) {
+    const rect = canvas.getBoundingClientRect();
+    setAim((event.clientX - rect.left) / rect.width * P.WIDTH);
+  }
+  function hitJar(event) {
+    if (!P.JAR || !P.boundsAt) return true;
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * P.WIDTH;
+    const y = (event.clientY - rect.top) / rect.height * P.HEIGHT;
+    if (y < P.JAR.neckTop - 16 || y > P.FLOOR + 8) return false;
+    const edge = P.boundsAt(y);
+    return x >= edge.left - 8 && x <= edge.right + 8;
+  }
+  canvas.addEventListener('pointermove', event => { if (state === 'playing') eventAim(event); });
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || state !== 'playing' || pointer !== null || !hitJar(event)) return;
+    event.preventDefault(); activateAudio(); pointer = event.pointerId;
+    canvas.focus({preventScroll:true}); canvas.setPointerCapture(pointer); eventAim(event);
+  });
+  canvas.addEventListener('pointerup', event => {
+    if (pointer !== event.pointerId) return;
+    eventAim(event); pointer = null; drop();
+  });
+  canvas.addEventListener('pointercancel', () => { pointer = null; });
+  canvas.addEventListener('lostpointercapture', () => { pointer = null; });
+  $('sound-button').addEventListener('click', () => { sound = !sound; persist('jelly-merge-muted', !sound); activateAudio(); syncControls(); if (sound) note(500,.12,.03,350); });
+  $('motion-button').addEventListener('click', () => {
+    if (!motionController) { motionMessage('重力感应未加载，请重新打开游戏。'); return; }
+    if (motionController.active || motionController.status === 'waiting') motionController.disable();
+    else motionController.enable();
+  });
+  $('pause-button').addEventListener('click', () => { if (state === 'paused') resume(); else if (state === 'playing') showOverlay('paused'); });
+  $('restart-button').addEventListener('click', () => { if (hasDropped && state !== 'over') showOverlay('restart'); else reset(); });
+  $('overlay-primary').addEventListener('click', () => { if (state === 'paused') resume(); else { reset(); canvas.focus({preventScroll:true}); } });
+  $('overlay-secondary').addEventListener('click', resume);
+  document.addEventListener('keydown', event => {
+    if (event.repeat && (event.code === 'KeyP' || event.key === 'Escape')) { event.preventDefault(); return; }
+    if (state !== 'playing') {
+      if ((event.key === 'Escape' || event.code === 'KeyP') && state !== 'over') { event.preventDefault(); resume(); }
+      if (event.key === 'Tab' && !$('overlay').hidden) {
+        const first = $('overlay-primary'), last = $('overlay-secondary').hidden ? first : $('overlay-secondary');
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+      return;
+    }
+    if (event.code === 'KeyP' || event.key === 'Escape') { event.preventDefault(); showOverlay('paused'); return; }
+    if (event.target.tagName === 'BUTTON' || event.target.tagName === 'INPUT') return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault(); setAim(aimX + (event.key === 'ArrowLeft' ? -1 : 1) * (event.shiftKey ? 35 : 12));
+    }
+    if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) drop(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing' && hasDropped) showOverlay('paused'); });
+  window.addEventListener('resize', resize);
+
+  resize(); reset();
+  window.JellyGame = Object.freeze({
+    get state() { return state; },
+    get score() { return score; },
+    get maxLevel() { return maxLevel; },
+    get current() { return current; },
+    get next() { return next; },
+    get danger() { return dangerTime; },
+    world, drop, reset, setAim,
+    pause() { if (state === 'playing') showOverlay('paused'); }
+  });
+  requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
